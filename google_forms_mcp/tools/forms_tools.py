@@ -135,7 +135,7 @@ def register_forms_tools(mcp: FastMCP) -> None:
             default=None,
             description=(
                 "Whether to return the updated form in the response. It is the form after the updates, "
-                "never the state before. Omit to leave it out."
+                "not the state before. Omit to leave it out."
             ),
         ),
         write_control: dict | None = Field(
