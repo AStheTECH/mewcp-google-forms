@@ -62,7 +62,8 @@ def register_responses_tools(mcp: FastMCP) -> None:
         description=(
             "Lists a form's responses, with optional timestamp filtering and pagination via nextPageToken. "
             "The filter supports only 'timestamp > N' or 'timestamp >= N' (N in RFC3339 UTC Zulu format), "
-            "with no upper bound and no other field. List items do not include formId, and when a "
+            "with no upper bound and no other field; timestamp is compared with each response's "
+            "lastSubmittedTime. List items do not include formId, and when a "
             "page_token is passed the form and filter must match the original request."
         ),
         annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, openWorldHint=True),

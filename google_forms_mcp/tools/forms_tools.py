@@ -36,8 +36,9 @@ def register_forms_tools(mcp: FastMCP) -> None:
             "Creates a new form from a title and optional document title and returns the new Form, "
             "including its formId. Only info.title and info.documentTitle are copied, so items, "
             "settings and the description must be added afterwards with batch_update_form. "
-            "Forms created after June 30, 2026 start unpublished and must be published with "
-            "set_form_publish_settings before they accept responses."
+            "Unless unpublished is true, the new form is already published and accepting responses; "
+            "with unpublished true, publish it later with set_form_publish_settings. Remember the "
+            "returned formId: this server has no tool to list or delete forms."
         ),
         annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=False, openWorldHint=True),
     )
@@ -85,7 +86,10 @@ def register_forms_tools(mcp: FastMCP) -> None:
             "Returns a form, including its info, settings, items (with itemId and questionId), "
             "revisionId, responderUri, linkedSheetId and publishSettings. Use its revisionId in "
             "batch_update_form write_control and its questionIds to read answers from responses; "
-            "publishSettings is not set for legacy forms."
+            "publishSettings is not set for legacy forms. The form_id is the id in the form's edit "
+            "URL (docs.google.com/forms/d/<form_id>/edit) or the formId from create_form; forms cannot "
+            "be listed with this server. Boolean fields that are false are omitted from the output, "
+            "so a missing isPublished or isAcceptingResponses means false."
         ),
         annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, openWorldHint=True),
     )
@@ -115,9 +119,19 @@ def register_forms_tools(mcp: FastMCP) -> None:
             "moveItem, deleteItem, updateItem) and returns the replies, optionally with the updated form. "
             "NOTE: this overwrites the current values of whatever the requests change, and by design "
             "it does not return the before-state; call get_form first for current item indexes and the "
-            "revisionId, and pass that revisionId in write_control. info.documentTitle cannot be changed "
-            "here, and a quiz can only be created by setting settings.quizSettings.isQuiz to true on an "
-            "existing form."
+            "revisionId, and pass that revisionId in write_control; a stale revisionId is checked against "
+            "the revision you name, so a request can fail as invalid instead of as a revision mismatch. "
+            "The batch is atomic: if any request is invalid nothing is applied. info.documentTitle "
+            "cannot be changed here, and a quiz can only be created by setting "
+            "settings.quizSettings.isQuiz to true on an existing form. Request examples: "
+            "{\"updateFormInfo\": {\"info\": {\"description\": \"...\"}, \"updateMask\": \"description\"}}; "
+            "{\"createItem\": {\"item\": {\"title\": \"Name\", \"questionItem\": {\"question\": "
+            "{\"required\": true, \"textQuestion\": {}}}}, \"location\": {\"index\": 0}}}; "
+            "{\"moveItem\": {\"originalLocation\": {\"index\": 2}, \"newLocation\": {\"index\": 0}}}; "
+            "{\"updateItem\": {\"item\": {\"title\": \"New title\", \"questionItem\": {\"question\": "
+            "{\"textQuestion\": {}}}}, \"location\": {\"index\": 0}, \"updateMask\": \"title\"}}; "
+            "{\"deleteItem\": {\"location\": {\"index\": 0}}}. An updateItem item must keep the same "
+            "kind (question stays a question) and updateMask names the fields to change."
         ),
         annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=False, openWorldHint=True),
     )
@@ -182,7 +196,8 @@ def register_forms_tools(mcp: FastMCP) -> None:
             "NOTE: this overwrites the current publish settings named by update_mask, and the previous "
             "values are not returned. When updating publishState both isPublished and isAcceptingResponses "
             "must be set; isAcceptingResponses true with isPublished false returns an error, and "
-            "legacy forms without publishSettings are not supported."
+            "legacy forms without publishSettings are not supported. False values are omitted from the "
+            "returned publishSettings, so a missing isAcceptingResponses means false."
         ),
         annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=False, openWorldHint=True),
     )
