@@ -218,7 +218,7 @@ def register_watches_tools(mcp: FastMCP) -> None:
             )
             if 200 <= status < 300:
                 tlog.success()
-                return DeleteWatchResult(success=True, statusCode=status, data=DeleteWatchData(**(data or {})))
+                return DeleteWatchResult(success=True, statusCode=status, data=DeleteWatchData())
             return _upstream_err(DeleteWatchResult, tlog, status, data, retry_after)
         except Exception as exc:
             return _handle_request_exc(DeleteWatchResult, tlog, exc)
