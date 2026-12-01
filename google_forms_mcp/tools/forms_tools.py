@@ -36,9 +36,12 @@ def register_forms_tools(mcp: FastMCP) -> None:
             "Creates a new form from a title and optional document title and returns the new Form, "
             "including its formId. Only info.title and info.documentTitle are copied, so items, "
             "settings and the description must be added afterwards with batch_update_form. "
-            "Unless unpublished is true, the new form is already published and accepting responses; "
-            "with unpublished true, publish it later with set_form_publish_settings. Remember the "
-            "returned formId: this server has no tool to list or delete forms."
+            "Unless unpublished is true, the form has so far been created already published and "
+            "accepting responses, but check publishSettings in the result because Google may change "
+            "that default; with unpublished true, publish it later with set_form_publish_settings. "
+            "Remember the returned formId: this server cannot list or delete forms. To find forms "
+            "that already exist, use the Google Drive server and search for files of type "
+            "application/vnd.google-apps.form."
         ),
         annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=False, openWorldHint=True),
     )
@@ -87,8 +90,9 @@ def register_forms_tools(mcp: FastMCP) -> None:
             "revisionId, responderUri, linkedSheetId and publishSettings. Use its revisionId in "
             "batch_update_form write_control and its questionIds to read answers from responses; "
             "publishSettings is not set for legacy forms. The form_id is the id in the form's edit "
-            "URL (docs.google.com/forms/d/<form_id>/edit) or the formId from create_form; forms cannot "
-            "be listed with this server. Boolean fields that are false are omitted from the output, "
+            "URL (docs.google.com/forms/d/<form_id>/edit) or the formId from create_form. This server "
+            "cannot list forms: to find an existing form, use the Google Drive server and search for "
+            "files of type application/vnd.google-apps.form. Boolean fields that are false are omitted from the output, "
             "so a missing isPublished or isAcceptingResponses means false."
         ),
         annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, openWorldHint=True),
