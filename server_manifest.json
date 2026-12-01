@@ -1,0 +1,336 @@
+{
+  "manifest_version": 1,
+  "server": {
+    "name": "mewcp-google-forms",
+    "package": "google_forms_mcp",
+    "auth": "oauth",
+    "version": "v1.0.0",
+    "api_base": "https://forms.googleapis.com"
+  },
+  "tools": {
+    "groups": {
+      "forms": {
+        "file": "forms_tools.py",
+        "doc_source": "forms/",
+        "register_fn": "register_forms_tools",
+        "tools": {
+          "create_form": {
+            "doc_file": "forms/create_form.md",
+            "endpoint": "POST /v1/forms",
+            "description": "Creates a new form from a title and optional document title and returns the new Form including its formId; only info.title and info.documentTitle are copied, so items, settings and the description must be added afterwards with batch_update_form, and forms created after June 30, 2026 start unpublished and must be published with set_form_publish_settings before they accept responses.",
+            "tier": "CREATE",
+            "params": [
+              {
+                "name": "title",
+                "type": "str",
+                "required": true,
+                "description": "The title of the form, visible to responders (sent as info.title)."
+              },
+              {
+                "name": "document_title",
+                "type": "str",
+                "required": false,
+                "description": "The title of the document as shown in Drive (sent as info.documentTitle). Can be set on create but cannot be changed later by batch_update_form."
+              },
+              {
+                "name": "unpublished",
+                "type": "bool",
+                "required": false,
+                "description": "Whether the form is created unpublished. If true, the form doesn't accept responses. If false or unset, the form is published and accepts responses."
+              }
+            ],
+            "response_fields": [
+              {
+                "name": "formId",
+                "type": "str"
+              },
+              {
+                "name": "info",
+                "type": "dict"
+              },
+              {
+                "name": "settings",
+                "type": "dict"
+              },
+              {
+                "name": "items[]",
+                "type": "list[dict]"
+              },
+              {
+                "name": "revisionId",
+                "type": "str"
+              },
+              {
+                "name": "responderUri",
+                "type": "str"
+              },
+              {
+                "name": "linkedSheetId",
+                "type": "str"
+              },
+              {
+                "name": "publishSettings",
+                "type": "dict"
+              }
+            ],
+            "schema": {
+              "data": "CreateFormData",
+              "result": "CreateFormResult"
+            }
+          },
+          "get_form": {
+            "doc_file": "forms/get_form.md",
+            "endpoint": "GET /v1/forms/{formId}",
+            "description": "Returns a form, including its info, settings, items (with itemId and questionId), revisionId, responderUri, linkedSheetId and publish settings; use its revisionId in batch_update_form writeControl and its questionIds to read answers from responses.",
+            "tier": "GET",
+            "params": [
+              {
+                "name": "form_id",
+                "type": "str",
+                "required": true,
+                "description": "The form ID."
+              }
+            ],
+            "response_fields": [
+              {
+                "name": "formId",
+                "type": "str"
+              },
+              {
+                "name": "info",
+                "type": "dict"
+              },
+              {
+                "name": "settings",
+                "type": "dict"
+              },
+              {
+                "name": "items[]",
+                "type": "list[dict]"
+              },
+              {
+                "name": "revisionId",
+                "type": "str"
+              },
+              {
+                "name": "responderUri",
+                "type": "str"
+              },
+              {
+                "name": "linkedSheetId",
+                "type": "str"
+              },
+              {
+                "name": "publishSettings",
+                "type": "dict"
+              }
+            ],
+            "schema": {
+              "data": "GetFormData",
+              "result": "GetFormResult"
+            }
+          },
+          "batch_update_form": {
+            "doc_file": "forms/batch_update_form.md",
+            "endpoint": "POST /v1/forms/{formId}:batchUpdate",
+            "description": "Applies a batch of updates to a form (updateFormInfo, updateSettings, createItem, moveItem, deleteItem, updateItem) and returns the replies, optionally with the updated form; read the form with get_form first for current item indexes and revisionId (pass it in write_control), as this tool does not return the before-state, and note that info.documentTitle cannot be changed here and a quiz can only be created by setting settings.quizSettings.isQuiz to true on an existing form.",
+            "tier": "UPDATE",
+            "params": [
+              {
+                "name": "form_id",
+                "type": "str",
+                "required": true,
+                "description": "The form ID."
+              },
+              {
+                "name": "requests",
+                "type": "list[dict]",
+                "required": true,
+                "description": "The update requests of this batch. Each object has exactly one of updateFormInfo, updateSettings, createItem, moveItem, deleteItem or updateItem; updateFormInfo and updateSettings need an updateMask (\"*\" updates every field), and deleteItem/updateItem address the item by location.index."
+              },
+              {
+                "name": "include_form_in_response",
+                "type": "bool",
+                "required": false,
+                "description": "Whether to return an updated version of the form in the response. It is the form after the updates, never the state before."
+              },
+              {
+                "name": "write_control",
+                "type": "dict",
+                "required": false,
+                "description": "Controls how the write is applied, with exactly one of requiredRevisionId (rejected with a 400 if the form is no longer at that revision) or targetRevisionId (changes are merged against later changes; rejected with a 400 if the revision is too far behind)."
+              }
+            ],
+            "response_fields": [
+              {
+                "name": "form",
+                "type": "dict"
+              },
+              {
+                "name": "replies[]",
+                "type": "list[dict]"
+              },
+              {
+                "name": "writeControl",
+                "type": "dict"
+              }
+            ],
+            "schema": {
+              "data": "BatchUpdateFormData",
+              "result": "BatchUpdateFormResult"
+            }
+          },
+          "set_form_publish_settings": {
+            "doc_file": "forms/set_form_publish_settings.md",
+            "endpoint": "POST /v1/forms/{formId}:setPublishSettings",
+            "description": "Updates the publish settings of a form and returns the formId and resulting publishSettings; when updating publishState both isPublished and isAcceptingResponses must be set, isAcceptingResponses true with isPublished false returns an error, and legacy forms without publishSettings are not supported.",
+            "tier": "UPDATE",
+            "params": [
+              {
+                "name": "form_id",
+                "type": "str",
+                "required": true,
+                "description": "The ID of the form, from the Form.formId field."
+              },
+              {
+                "name": "publish_settings",
+                "type": "dict",
+                "required": true,
+                "description": "The desired publish settings to apply, e.g. {\"publishState\": {\"isPublished\": true, \"isAcceptingResponses\": true}}."
+              },
+              {
+                "name": "update_mask",
+                "type": "str",
+                "required": false,
+                "description": "The publishSettings fields to update, as a comma-separated field mask. Accepts \"publishState\" (updates or replaces all publishState settings) or \"*\" (all publishSettings fields)."
+              }
+            ],
+            "response_fields": [
+              {
+                "name": "formId",
+                "type": "str"
+              },
+              {
+                "name": "publishSettings",
+                "type": "dict"
+              }
+            ],
+            "schema": {
+              "data": "SetFormPublishSettingsData",
+              "result": "SetFormPublishSettingsResult"
+            }
+          }
+        }
+      },
+      "responses": {
+        "file": "responses_tools.py",
+        "doc_source": "responses/",
+        "register_fn": "register_responses_tools",
+        "tools": {
+          "get_response": {
+            "doc_file": "responses/get_response.md",
+            "endpoint": "GET /v1/forms/{formId}/responses/{responseId}",
+            "description": "Returns one response submitted to a form, with its answers keyed by questionId; the responseId comes from list_responses and question IDs come from get_form.",
+            "tier": "GET",
+            "params": [
+              {
+                "name": "form_id",
+                "type": "str",
+                "required": true,
+                "description": "The form ID."
+              },
+              {
+                "name": "response_id",
+                "type": "str",
+                "required": true,
+                "description": "The response ID within the form."
+              }
+            ],
+            "response_fields": [
+              {
+                "name": "formId",
+                "type": "str"
+              },
+              {
+                "name": "responseId",
+                "type": "str"
+              },
+              {
+                "name": "createTime",
+                "type": "str"
+              },
+              {
+                "name": "lastSubmittedTime",
+                "type": "str"
+              },
+              {
+                "name": "respondentEmail",
+                "type": "str"
+              },
+              {
+                "name": "answers",
+                "type": "dict"
+              },
+              {
+                "name": "totalScore",
+                "type": "float"
+              }
+            ],
+            "schema": {
+              "data": "GetResponseData",
+              "result": "GetResponseResult"
+            }
+          },
+          "list_responses": {
+            "doc_file": "responses/list_responses.md",
+            "endpoint": "GET /v1/forms/{formId}/responses",
+            "description": "Lists a form's responses, with optional timestamp filtering (only 'timestamp > N' or 'timestamp >= N', N in RFC3339 UTC Zulu format) and pagination via nextPageToken; list items do not include formId, and when a page_token is passed the form and filter must match the original request.",
+            "tier": "GET",
+            "params": [
+              {
+                "name": "form_id",
+                "type": "str",
+                "required": true,
+                "description": "ID of the Form whose responses to list."
+              },
+              {
+                "name": "filter",
+                "type": "str",
+                "required": false,
+                "description": "Which responses to return. Only 'timestamp > N' (submitted after, not at, N) and 'timestamp >= N' (submitted at and after N) are supported, with N in RFC3339 UTC Zulu format, e.g. \"2014-10-02T15:01:23Z\" or \"2014-10-02T15:01:23.045123456Z\"."
+              },
+              {
+                "name": "page_size",
+                "type": "int",
+                "required": false,
+                "description": "The maximum number of responses to return. The service may return fewer. If unspecified or zero, at most 5000 responses are returned."
+              },
+              {
+                "name": "page_token",
+                "type": "str",
+                "required": false,
+                "description": "A page token returned by a previous list response. The form and the filter value must be the same as for the original request."
+              }
+            ],
+            "response_fields": [
+              {
+                "name": "responses[]",
+                "type": "list[dict]"
+              },
+              {
+                "name": "nextPageToken",
+                "type": "str"
+              }
+            ],
+            "schema": {
+              "data": "ResponseListData",
+              "result": "ResponseListResult"
+            }
+          }
+        }
+      }
+    }
+  },
+  "resources": {},
+  "prompts": {}
+}
