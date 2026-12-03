@@ -3,7 +3,7 @@
 import logging
 import os
 
-SERVER_VERSION = "v1.1.0"
+SERVER_VERSION = "v1.1.2"
 BREAKING_CHANGES: list[dict] = []
 
 SCOPES = [
