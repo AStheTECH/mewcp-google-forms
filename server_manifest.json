@@ -4,7 +4,7 @@
     "name": "mewcp-google-forms",
     "package": "google_forms_mcp",
     "auth": "oauth",
-    "version": "v1.1.2",
+    "version": "v1.1.3",
     "api_base": "https://forms.googleapis.com"
   },
   "tools": {
@@ -230,7 +230,7 @@
           "get_response": {
             "doc_file": "responses/get_response.md",
             "endpoint": "GET /v1/forms/{formId}/responses/{responseId}",
-            "description": "Returns one response submitted to a form, with its answers keyed by questionId; the responseId comes from list_responses and question IDs come from get_form.",
+            "description": "Returns one response submitted to a form, with its answers keyed by questionId; the responseId comes from list_responses and question IDs come from get_form; in a quiz a wrong answer has an empty grade object and a score of 0 is omitted, so a missing grade or totalScore means 0, not an error.",
             "tier": "GET",
             "params": [
               {
@@ -284,7 +284,7 @@
           "list_responses": {
             "doc_file": "responses/list_responses.md",
             "endpoint": "GET /v1/forms/{formId}/responses",
-            "description": "Lists a form's responses, with optional timestamp filtering (only 'timestamp > N' or 'timestamp >= N', N in RFC3339 UTC Zulu format) and pagination via nextPageToken; list items do not include formId, and when a page_token is passed the form and filter must match the original request.",
+            "description": "Lists a form's responses, with optional timestamp filtering (only 'timestamp > N' or 'timestamp >= N', N in RFC3339 UTC Zulu format) and pagination via nextPageToken; list items do not include formId, and when a page_token is passed the form and filter must match the original request; in a quiz a wrong answer has an empty grade object and a score of 0 is omitted, so a missing grade or totalScore means 0, not an error.",
             "tier": "GET",
             "params": [
               {

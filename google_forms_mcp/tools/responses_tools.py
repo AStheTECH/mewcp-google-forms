@@ -29,7 +29,8 @@ def register_responses_tools(mcp: FastMCP) -> None:
         name="get_response",
         description=(
             "Returns one response submitted to a form, with its answers keyed by questionId. "
-            "The response_id comes from list_responses and question IDs come from get_form."
+            "The response_id comes from list_responses and question IDs come from get_form. "
+            "In a quiz, a wrong or ungraded answer has an empty grade object and a score of 0 is not shown: an answer's grade holds score and correct only when the score is above 0, and totalScore is missing or null when the total is 0, so treat a missing grade or totalScore as 0 and not as an error."
         ),
         annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, openWorldHint=True),
     )
@@ -64,7 +65,8 @@ def register_responses_tools(mcp: FastMCP) -> None:
             "The filter supports only 'timestamp > N' or 'timestamp >= N' (N in RFC3339 UTC Zulu format), "
             "with no upper bound and no other field; timestamp is compared with each response's "
             "lastSubmittedTime. List items do not include formId, and when a "
-            "page_token is passed the form and filter must match the original request."
+            "page_token is passed the form and filter must match the original request. "
+            "In a quiz, a wrong or ungraded answer has an empty grade object and a score of 0 is not shown: an answer's grade holds score and correct only when the score is above 0, and totalScore is missing or null when the total is 0, so treat a missing grade or totalScore as 0 and not as an error."
         ),
         annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, openWorldHint=True),
     )
