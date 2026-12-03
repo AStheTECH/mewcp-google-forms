@@ -4,7 +4,7 @@
     "name": "mewcp-google-forms",
     "package": "google_forms_mcp",
     "auth": "oauth",
-    "version": "v1.1.1",
+    "version": "v1.1.2",
     "api_base": "https://forms.googleapis.com"
   },
   "tools": {
@@ -17,7 +17,7 @@
           "create_form": {
             "doc_file": "forms/create_form.md",
             "endpoint": "POST /v1/forms",
-            "description": "Creates a new form from a title and optional document title and returns the new Form including its formId; only info.title and info.documentTitle are copied, so items, settings and the description must be added afterwards with batch_update_form, and forms created after June 30, 2026 start unpublished and must be published with set_form_publish_settings before they accept responses.",
+            "description": "Creates a new form from a title and optional document title and returns the new Form including its formId; only info.title and info.documentTitle are copied, so items, settings and the description must be added afterwards with batch_update_form, and unless unpublished is true the form is created published and accepting responses; title is what responders see while document_title is the Drive file name, which stays \"Untitled form\" if omitted, and this server cannot list forms so existing ones are found through the Google Drive server.",
             "tier": "CREATE",
             "params": [
               {

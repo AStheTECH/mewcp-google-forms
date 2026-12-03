@@ -39,8 +39,10 @@ def register_forms_tools(mcp: FastMCP) -> None:
             "Unless unpublished is true, the form has so far been created already published and "
             "accepting responses, but check publishSettings in the result because Google may change "
             "that default; with unpublished true, publish it later with set_form_publish_settings. "
-            "Remember the returned formId: this server cannot list or delete forms. To find forms "
-            "that already exist, use the Google Drive server and search for files of type "
+            "title is what responders see; the file name in Drive is document_title, which stays "
+            "\"Untitled form\" if omitted, so set document_title too if the form must be found in Drive "
+            "later. Remember the returned formId: this server cannot list or delete forms. To find "
+            "forms that already exist, use the Google Drive server and search for files of type "
             "application/vnd.google-apps.form."
         ),
         annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=False, openWorldHint=True),
@@ -50,8 +52,9 @@ def register_forms_tools(mcp: FastMCP) -> None:
         document_title: str | None = Field(
             default=None,
             description=(
-                "Title of the document as shown in Drive (sent as info.documentTitle). Can be set "
-                "on create but cannot be changed later by batch_update_form. Omit to leave it unset."
+                "File name of the form in Drive (sent as info.documentTitle); if omitted it stays "
+                "\"Untitled form\" and Drive searches by title will not find the form. Can be set "
+                "on create but cannot be changed later by batch_update_form."
             ),
         ),
         unpublished: bool | None = Field(
@@ -135,7 +138,8 @@ def register_forms_tools(mcp: FastMCP) -> None:
             "{\"updateItem\": {\"item\": {\"title\": \"New title\", \"questionItem\": {\"question\": "
             "{\"textQuestion\": {}}}}, \"location\": {\"index\": 0}, \"updateMask\": \"title\"}}; "
             "{\"deleteItem\": {\"location\": {\"index\": 0}}}. An updateItem item must keep the same "
-            "kind (question stays a question) and updateMask names the fields to change."
+            "kind (question stays a question), so always include its questionItem even when only changing "
+            "the title, or Google rejects it as changing the item type; updateMask names the fields to change."
         ),
         annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=False, openWorldHint=True),
     )
